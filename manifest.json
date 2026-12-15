@@ -1,0 +1,27 @@
+{
+  "name": "مثمر — نظام المبيعات والتحصيل",
+  "short_name": "مثمر",
+  "description": "نظام المبيعات والتحصيل الميداني لشركة مثمر (يعمل بدون إنترنت)",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1b4332",
+  "theme_color": "#1b4332",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

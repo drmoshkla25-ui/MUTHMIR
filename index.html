@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#1b4332">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>مثمر — نظام المبيعات والتحصيل</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    :root {
+      --primary: #1b4332; --primary-light: #2d6a4f; --cream: #fdf3dc;
+      --cream-border: #e6d5b8; --accent: #edf4ef; --bg: #faf6ee;
+      --card: #ffffff; --text: #1c2420; --muted: #5c6b63;
+      --danger: #b91c1c; --warn: #b45309; --border: #e5dcc8;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    #loginScreen { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; background: linear-gradient(160deg, var(--primary) 0%, var(--primary-light) 48%, var(--bg) 48%); }
+    .login-card { width: 100%; max-width: 400px; background: #fff; border-radius: 18px; padding: 22px 18px; box-shadow: 0 10px 30px rgba(27,67,50,0.18); border: 1.5px solid var(--cream-border); text-align: center; }
+    .login-logo { width: 72px; height: 72px; border-radius: 16px; object-fit: contain; background: #fff; padding: 4px; border: 2px solid var(--cream-border); margin-bottom: 8px; }
+    .login-title { margin: 0; font-size: 20px; font-weight: 800; color: var(--primary); }
+    .login-sub { font-size: 12px; color: var(--muted); margin: 4px 0 14px; }
+    .role-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .role-pill { padding: 10px 6px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; }
+    .role-pill.active { background: var(--primary); color: var(--cream); border-color: var(--primary); }
+    .role-pill .rico { display: block; font-size: 20px; margin-bottom: 4px; }
+
+    .api-box { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); text-align: right; }
+    .api-status { font-size: 11px; font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+
+    #appShell { display: none; padding-bottom: 84px; }
+    header { position: sticky; top: 0; z-index: 20; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 2px solid var(--cream-border); }
+    .brand-wrap { display: flex; align-items: center; gap: 9px; }
+    .brand-logo { width: 36px; height: 36px; border-radius: 9px; background: #fff; padding: 2px; object-fit: contain; }
+    header h1 { margin: 0; font-size: 14.5px; font-weight: 700; }
+    header .sub { font-size: 10px; opacity: 0.92; margin-top: 2px; color: var(--cream); }
+    .hdr-actions { display: flex; gap: 5px; align-items: center; }
+    .refresh-btn { background: rgba(253,243,220,0.18); border: 1px solid rgba(253,243,220,0.35); color: #fff; padding: 6px 9px; border-radius: 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .badge-cnt { background: #dc2626; color: #fff; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 99px; margin-right: 4px; display: none; }
+
+    .offline-bar { display: none; background: #fef3c7; border-bottom: 1.5px solid #f59e0b; color: #92400e; padding: 8px 12px; font-size: 12px; font-weight: 700; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .offline-bar.offline-now { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+    .install-bar { display: none; background: var(--accent); border-bottom: 1.5px solid #b7d7c2; color: var(--primary); padding: 8px 12px; font-size: 12px; font-weight: 700; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .container { padding: 12px; max-width: 680px; margin: 0 auto; }
+    .section, .op-pane, .adm-pane { display: none; }
+    .section.active, .op-pane.active, .adm-pane.active { display: block; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 10px; }
+    .kpi-grid.three { grid-template-columns: repeat(3, 1fr); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .kpi { background: var(--card); border-radius: 12px; padding: 10px; border: 1px solid var(--border); text-align: center; }
+    .kpi.cream-kpi { background: var(--cream); border-color: var(--cream-border); }
+    .kpi .label { font-size: 10.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .kpi .val { font-size: 14.5px; font-weight: 800; color: var(--primary); }
+    .kpi .val.danger { color: var(--danger); }
+
+    .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .chip { flex: 0 0 auto; padding: 7px 11px; border-radius: 99px; border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .chip.active { background: var(--primary); color: var(--cream); border-color: var(--primary); }
+
+    .leg-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 11px; }
+    .leg-btn { padding: 10px 8px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: center; }
+    .leg-btn.active { background: var(--primary); color: var(--cream); border-color: var(--primary); }
+
+    .search-box, select.input-ctrl, input.input-ctrl, textarea.input-ctrl { width: 100%; padding: 10px 11px; border-radius: 11px; border: 1px solid var(--border); background: #fff; font-size: 13.5px; margin-bottom: 10px; outline: none; color: var(--text); }
+    .search-box:focus, .input-ctrl:focus { border-color: var(--primary); }
+    .field-label { display: block; font-size: 11.5px; font-weight: 700; color: var(--primary); margin: 0 4px 4px; text-align: right; }
+    .req-tag { color: var(--danger); font-weight: 800; }
+
+    .card { background: var(--card); border-radius: 14px; padding: 13px; margin-bottom: 10px; border: 1px solid var(--border); }
+    .card.blocked-card { border-right: 4px solid var(--danger); }
+    .card.warn-card { border-right: 4px solid var(--warn); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-size: 14px; font-weight: 700; color: var(--primary); }
+    .card-code { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .amount-badge { font-size: 13px; font-weight: 800; color: var(--danger); background: var(--cream); border: 1px solid var(--cream-border); padding: 4px 8px; border-radius: 8px; white-space: nowrap; }
+    .amount-badge.green { color: var(--primary); background: var(--accent); border-color: #c7dfd0; }
+    .stock-badge { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; margin: 4px 0 0 4px; }
+    .stock-ok { background: var(--accent); color: var(--primary); }
+    .stock-low { background: #fef3c7; color: var(--warn); }
+    .stock-zero { background: #fee2e2; color: var(--danger); }
+    .stock-van { background: #e0f2fe; color: #0369a1; }
+
+    .meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 7px; font-size: 11.5px; color: var(--muted); }
+    .alert-strip { margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; }
+    .alert-strip.block { background: #fee2e2; color: var(--danger); border: 1px solid #fecaca; }
+    .alert-strip.warn { background: #fef3c7; color: var(--warn); border: 1px solid #fde68a; }
+    .alert-strip.info { background: var(--accent); color: var(--primary); border: 1px solid #c7dfd0; }
+
+    .card-actions { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+    .btn { flex: 1; padding: 9px 8px; border-radius: 10px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: var(--cream); color: var(--primary); border: 1px solid var(--cream-border); }
+    .btn-icon { flex: 0 0 38px; background: var(--accent); color: var(--primary); border: 1px solid #c7dfd0; font-size: 15px; }
+    .btn-wa { background: #1f7a4c; color: #fff; padding: 9px 8px; }
+
+    .notes-box { margin-top: 7px; padding: 8px 10px; background: var(--bg); border-radius: 8px; font-size: 12px; color: var(--text); border-right: 3px solid var(--primary); }
+    .bal-preview { background: var(--cream); color: var(--primary); border: 1px solid var(--cream-border); padding: 9px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .gps-box { background: var(--accent); border: 1px solid #c7dfd0; border-radius: 10px; padding: 9px 11px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; color: var(--primary); }
+    .img-upload-box { border: 1.5px dashed var(--primary-light); border-radius: 12px; padding: 11px; text-align: center; margin-bottom: 11px; background: var(--bg); }
+    .img-upload-box.mandatory { border-color: var(--danger); background: #fff5f5; }
+    .img-preview-wrap { display: none; margin-top: 9px; }
+    .img-preview-wrap img { max-width: 100%; max-height: 170px; border-radius: 8px; border: 1px solid var(--border); }
+    .img-clear-btn { margin-top: 6px; background: #fee2e2; color: var(--danger); border: none; padding: 5px 11px; border-radius: 8px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 11px; overflow: hidden; font-size: 11.5px; border: 1px solid var(--border); }
+    th { background: var(--primary); color: var(--cream); padding: 8px 5px; text-align: right; font-weight: 600; }
+    td { padding: 7px 5px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    .tag-inv { color: var(--danger); font-weight: 700; }
+    .tag-pay { color: var(--primary); font-weight: 700; }
+
+    .radar-box { background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 12px; padding: 11px; margin-bottom: 11px; display: none; }
+    .radar-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 7px 0; border-bottom: 1px dashed #fde68a; font-size: 12px; }
+    .radar-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: #fff; border-top: 1.5px solid var(--cream-border); display: flex; justify-content: space-around; padding: 6px 2px 10px; }
+    .nav-item { flex: 1; border: none; background: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9.5px; color: var(--muted); cursor: pointer; padding: 4px 1px; }
+    .nav-item .ico { font-size: 18px; }
+    .nav-item.active { color: var(--primary); font-weight: 700; }
+
+    .empty { text-align: center; padding: 20px; color: var(--muted); font-size: 12.5px; }
+    .toast { position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); background: var(--primary); color: var(--cream); padding: 10px 16px; border-radius: 10px; font-size: 12.5px; display: none; z-index: 60; max-width: 92%; text-align: center; }
+    .edit-inline { background: var(--bg); border: 1px dashed var(--cream-border); border-radius: 9px; padding: 8px; margin-top: 8px; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50; padding: 16px; overflow-y: auto; align-items: center; justify-content: center; }
+    .modal-bg.open { display: flex; }
+    .modal-box { background: #fff; width: 100%; max-width: 460px; border-radius: 16px; padding: 16px; border: 1.5px solid var(--cream-border); max-height: 85vh; overflow-y: auto; }
+  </style>
+</head>
+<body>
+
+<div id="installBar" class="install-bar">
+  <span>📲 ثبّت تطبيق مثمر على شاشة الموبايل للعمل بدون إنترنت</span>
+  <button type="button" id="installPwaBtn" class="btn btn-primary" style="flex:0 0 auto;padding:6px 12px;">تثبيت الآن</button>
+</div>
+
+<div id="loginScreen">
+  <div class="login-card">
+    <img id="loginLogo" class="login-logo" src="./icon-192.png" alt="مثمر">
+    <h1 class="login-title">شركة مثمر</h1>
+    <div class="login-sub">تطبيق المبيعات والتحصيل الأوفلاين (PWA)</div>
+    <label class="field-label">اختر الحساب</label>
+    <div class="role-pills">
+      <button type="button" class="role-pill active" id="pill-mohamed" onclick="selectLoginAccount('mohamed', this)"><span class="rico">👤</span>محمد حمدي</button>
+      <button type="button" class="role-pill" id="pill-ahmed" onclick="selectLoginAccount('ahmed', this)"><span class="rico">👤</span>أحمد حسني</button>
+      <button type="button" class="role-pill" id="pill-admin" onclick="selectLoginAccount('admin', this)"><span class="rico">👑</span>الإدارة</button>
+    </div>
+    <label class="field-label">كلمة المرور</label>
+    <input type="password" id="loginPinInput" class="input-ctrl" placeholder="أدخل كلمة المرور" inputmode="numeric" style="text-align:center;font-size:17px;letter-spacing:4px;" onkeydown="if(event.key==='Enter') doLogin();">
+    <div id="loginError" style="color:var(--danger);font-size:12px;font-weight:700;min-height:18px;margin-bottom:8px;"></div>
+    <button id="loginBtn" class="btn btn-primary" style="width:100%;padding:12px;font-size:15px;" onclick="doLogin()">تسجيل الدخول 🔓</button>
+
+    <div class="api-box">
+      <div class="api-status">
+        <span id="apiStatusTxt" style="color:var(--muted);">⚙️ رابط سيرفر الشيت</span>
+        <button type="button" class="btn btn-outline" style="flex:0 0 auto;padding:4px 9px;font-size:11px;" onclick="toggleApiSettings()">إعدادات الرابط</button>
+      </div>
+      <div id="apiSettingsPanel" style="display:none;margin-top:8px;">
+        <label class="field-label">رابط Apps Script Web App (/exec)</label>
+        <input type="url" id="apiUrlInput" class="input-ctrl" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:11.5px;">
+        <div class="two-col">
+          <button type="button" class="btn btn-primary" onclick="saveApiUrlFromLogin()">حفظ وفحص الاتصال</button>
+          <button type="button" class="btn btn-outline" onclick="copyRepSetupLink()">نسخ رابط جاهز للمندوب</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="appShell">
+  <header>
+    <div class="brand-wrap">
+      <img id="appLogo" class="brand-logo" src="./icon-192.png" alt="مثمر">
+      <div><h1 id="headerUserTitle">تطبيق مثمر</h1><div class="sub" id="lastUpdate">متصل</div></div>
+    </div>
+    <div class="hdr-actions">
+      <button id="adminHdrBtn" class="refresh-btn" style="display:none;" onclick="switchTab('admin', null)">👑 الإدارة<span id="pendingBadge" class="badge-cnt">0</span></button>
+      <button class="refresh-btn" onclick="openQueueModal()" title="الحركات المحفوظة أوفلاين">📡<span id="queueHdrBadge" class="badge-cnt">0</span></button>
+      <button class="refresh-btn" onclick="refreshApp()">↻</button>
+      <button class="refresh-btn" onclick="doLogout()">خروج</button>
+    </div>
+  </header>
+
+  <div id="offlineBar" class="offline-bar">
+    <span id="offlineBarText"></span>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="btn btn-outline" style="flex:0 0 auto;padding:5px 9px;" onclick="openQueueModal()">عرض المحفوظ</button>
+      <button id="syncOfflineBtn" type="button" class="btn btn-primary" style="flex:0 0 auto;padding:5px 10px;display:none;" onclick="syncOfflineNow()">🔄 مزامنة الآن</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- 1. المديونيات -->
+    <div id="sec-ar" class="section">
+      <div class="kpi-grid">
+        <div class="kpi cream-kpi"><div class="label">إجمالي المديونيات</div><div class="val danger" id="kpiTotalAR">0</div></div>
+        <div class="kpi"><div class="label">بمديونية / ممنوع آجل</div><div class="val" id="kpiDebtors">0</div></div>
+      </div>
+      <div id="promisesRadarBox" class="radar-box">
+        <div style="font-weight:800;color:#b45309;font-size:13px;margin-bottom:6px;">⏰ رادار وعود السداد المستحقة</div>
+        <div id="promisesRadarList"></div>
+      </div>
+      <div class="two-col" style="margin-bottom:10px;">
+        <button class="btn btn-primary" style="padding:10px;" onclick="openOpTab('inv')">🧾 فاتورة جديدة</button>
+        <button class="btn btn-outline" style="padding:10px;" onclick="openVisitForClient('')">📍 تسجيل زيارة GPS</button>
+      </div>
+      <input type="text" id="arSearch" class="search-box" placeholder="ابحث باسم العميل أو الكود أو المدينة..." oninput="renderAR()">
+      <div class="chip-row" id="agingChips">
+        <button class="chip active" onclick="setAgingFilter('all', this)">الكل (<span id="cntAll">0</span>)</button>
+        <button class="chip" onclick="setAgingFilter('block', this)">⛔ ممنوع الآجل (<span id="cntBlock">0</span>)</button>
+        <button class="chip" onclick="setAgingFilter('warn', this)">⚠️ +30 يوم (<span id="cntWarn">0</span>)</button>
+        <button class="chip" onclick="setAgingFilter('dormant', this)">😴 خامل (<span id="cntDormant">0</span>)</button>
+        <button class="chip" onclick="setAgingFilter('ok', this)">🟢 منتظم (<span id="cntOk">0</span>)</button>
+      </div>
+      <div id="arList"></div>
+    </div>
+
+    <!-- 2. كشف الحساب -->
+    <div id="sec-stmt" class="section">
+      <select id="stmtClient" class="input-ctrl" onchange="renderStatement()"></select>
+      <div class="kpi-grid three">
+        <div class="kpi"><div class="label">الفواتير</div><div class="val" id="stSales">0</div></div>
+        <div class="kpi"><div class="label">السداد/مرتجع</div><div class="val" id="stPaid">0</div></div>
+        <div class="kpi cream-kpi"><div class="label">باقي الحساب</div><div class="val danger" id="stBal">0</div></div>
+      </div>
+      <div class="two-col" style="margin-bottom:10px;">
+        <button class="btn btn-wa" onclick="sendStatementWhatsApp()">💬 إرسال للعميل واتساب</button>
+        <button id="stmtPdfBtn" class="btn btn-primary" onclick="createStatementPdf()">📄 إصدار كشف PDF</button>
+      </div>
+      <div id="stmtPdfResult" style="display:none;margin-bottom:10px;"></div>
+      <div id="stmtTableWrap"></div>
+    </div>
+
+    <!-- 3. مركز الحركات -->
+    <div id="sec-ops" class="section">
+      <div class="chip-row" id="opChips">
+        <button class="chip active" id="chip-inv" onclick="switchOpTab('inv', this)">🧾 فاتورة</button>
+        <button class="chip" id="chip-pay" onclick="switchOpTab('pay', this)">💵 تحصيل</button>
+        <button class="chip" id="chip-ret" onclick="switchOpTab('ret', this)">↩️ مرتجع</button>
+        <button class="chip" id="chip-exp" onclick="switchOpTab('exp', this)">💸 مصروف عهدة</button>
+        <button class="chip" id="chip-newc" onclick="switchOpTab('newc', this)">👤 عميل جديد</button>
+      </div>
+
+      <!-- 3A: فاتورة -->
+      <div id="op-inv" class="op-pane active">
+        <div id="invInstantPdfBox" style="display:none;margin-bottom:10px;"></div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">إصدار فاتورة مبيعات جديدة</div>
+          <label class="field-label">العميل</label>
+          <select id="invClient" class="input-ctrl" onchange="updateInvClientAlert(); renderInvLines();"></select>
+          <div id="invClientAlert" style="margin-bottom:10px;"></div>
+
+          <label class="field-label">نظام السعر والبيع</label>
+          <div class="leg-switch">
+            <button type="button" class="leg-btn active" id="invModeCredit" onclick="setInvPayType('آجل')">📄 بيع آجل</button>
+            <button type="button" class="leg-btn" id="invModeCash" onclick="setInvPayType('كاش')">💵 بيع كاش</button>
+          </div>
+
+          <label class="field-label">تاريخ الفاتورة</label>
+          <input type="date" id="invDate" class="input-ctrl">
+
+          <div style="background:var(--bg);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px;">
+            <label class="field-label">إضافة صنف للفاتورة</label>
+            <select id="invProdSelect" class="input-ctrl" onchange="updateInvProdPrice()"></select>
+            <div class="two-col">
+              <div><label class="field-label">الكمية</label><input type="number" id="invProdQty" class="input-ctrl" value="1" min="1" step="any" inputmode="decimal"></div>
+              <div><label class="field-label" id="invPriceLbl">سعر الآجل</label><input type="number" id="invProdPrice" class="input-ctrl" readonly style="background:#f3f4f6;"></div>
+            </div>
+            <button type="button" class="btn btn-outline" style="width:100%;" onclick="addInvoiceLine()">+ إضافة الصنف للفاتورة</button>
+          </div>
+
+          <div id="invLinesWrap" style="margin-bottom:10px;"></div>
+
+          <div class="two-col">
+            <div><label class="field-label" id="invDiscLbl">خصم الفاتورة (%)</label><input type="number" id="invTotalDisc" class="input-ctrl" value="0" min="0" max="100" step="any" inputmode="decimal" oninput="renderInvLines()"></div>
+            <div><label class="field-label">قيمة الخصم (ج.م)</label><input type="text" id="invDiscPreview" class="input-ctrl" value="0 ج.م" readonly style="background:#f3f4f6;color:var(--primary);font-weight:700;"></div>
+          </div>
+          <div id="invDiscLimitAlert" style="display:none;margin-bottom:10px;"></div>
+
+          <div class="card" style="background:var(--cream);border-color:var(--cream-border);padding:10px 12px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;color:var(--muted);"><span>إجمالي الأصناف قبل الخصم:</span><b id="invGrossTotal">0 ج.م</b></div>
+            <div id="invDiscSummaryRow" style="display:none;justify-content:space-between;font-size:12px;margin-bottom:4px;color:var(--primary);"><span>خصم الفاتورة (<span id="invDiscPctTag">0</span>%):</span><b id="invDiscVal">-0 ج.م</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;"><span>صافي الفاتورة (<span id="invTypeTag">آجل</span>):</span><b id="invSubTotal">0 ج.م</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px dashed var(--cream-border);"><span>الحساب السابق:</span><b id="invPrevBal">0 ج.م</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:15px;color:var(--primary);"><b>إجمالي المستحق:</b><b id="invGrandTotal" style="color:var(--danger);">0 ج.م</b></div>
+          </div>
+
+          <label class="field-label">صورة الفاتورة (اختياري)</label>
+          <div class="img-upload-box">
+            <input type="file" id="invImageInput" accept="image/*" style="display:none;" onchange="handleImgUpload(this, 'inv', 'invImgPreview', 'invImgPreviewWrap')">
+            <button type="button" class="btn btn-outline" style="width:100%;" onclick="document.getElementById('invImageInput').click()">📷 إرفاق / تصوير الفاتورة</button>
+            <div id="invImgPreviewWrap" class="img-preview-wrap"><img id="invImgPreview" alt="الفاتورة"><div><button type="button" class="img-clear-btn" onclick="clearImgUpload('inv', 'invImageInput', 'invImgPreview', 'invImgPreviewWrap')">حذف الصورة ✕</button></div></div>
+          </div>
+
+          <label class="field-label">ملاحظات (اختياري)</label>
+          <textarea id="invNote" class="input-ctrl" rows="2"></textarea>
+          <button id="invSubmitBtn" class="btn btn-primary" style="width:100%;padding:12px;" onclick="submitInvoice()">حفظ وإصدار الفاتورة ✓</button>
+        </div>
+        <h3 style="font-size:13.5px;margin:12px 4px 8px;color:var(--primary);">آخر الفواتير المسجلة</h3>
+        <div id="recentInvoicesWrap"></div>
+      </div>
+
+      <!-- 3B: تحصيل -->
+      <div id="op-pay" class="op-pane">
+        <div id="payInstantPdfBox" style="display:none;margin-bottom:10px;"></div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">تسجيل دفعة تحصيل وإصدار وصل</div>
+          <label class="field-label">العميل</label>
+          <select id="payClient" class="input-ctrl" onchange="updatePayPreview()"></select>
+          <div class="bal-preview"><span>المديونية الحالية:</span><span id="payClientBal">0 ج.م</span></div>
+          <label class="field-label">تاريخ التحصيل</label><input type="date" id="payDate" class="input-ctrl">
+          <label class="field-label">المبلغ المحصل (ج.م)</label><input type="number" id="payAmount" class="input-ctrl" placeholder="2000" min="1" step="any" inputmode="decimal">
+          <label class="field-label">طريقة التحصيل</label>
+          <select id="payMethod" class="input-ctrl"><option value="نقدي">نقدي</option><option value="تحويل">تحويل بنكي / إنستاباي</option><option value="فودافون كاش">فودافون كاش</option><option value="شيك">شيك</option></select>
+          <label class="field-label">صورة الإيصال (اختياري)</label>
+          <div class="img-upload-box">
+            <input type="file" id="payImageInput" accept="image/*" style="display:none;" onchange="handleImgUpload(this, 'pay', 'payImgPreview', 'payImgPreviewWrap')">
+            <button type="button" class="btn btn-outline" style="width:100%;" onclick="document.getElementById('payImageInput').click()">📷 تصوير الإيصال</button>
+            <div id="payImgPreviewWrap" class="img-preview-wrap"><img id="payImgPreview" alt="الإيصال"><div><button type="button" class="img-clear-btn" onclick="clearImgUpload('pay', 'payImageInput', 'payImgPreview', 'payImgPreviewWrap')">حذف الصورة ✕</button></div></div>
+          </div>
+          <label class="field-label">ملاحظات</label><textarea id="payNote" class="input-ctrl" rows="2"></textarea>
+          <button id="paySubmitBtn" class="btn btn-primary" style="width:100%;padding:12px;" onclick="submitCollection()">حفظ وإصدار الوصل ✓</button>
+        </div>
+        <h3 style="font-size:13.5px;margin:12px 4px 8px;color:var(--primary);">آخر وصولات التحصيل</h3>
+        <div id="recentReceiptsWrap"></div>
+      </div>
+
+      <!-- 3C: مرتجع -->
+      <div id="op-ret" class="op-pane">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">تسجيل مرتجع بضاعة</div>
+          <label class="field-label">العميل</label><select id="retClient" class="input-ctrl"></select>
+          <label class="field-label">الصنف المرتجع</label><select id="retProd" class="input-ctrl" onchange="updateRetPrice()"></select>
+          <div class="two-col">
+            <div><label class="field-label">الكمية</label><input type="number" id="retQty" class="input-ctrl" value="1" min="1" step="any" inputmode="decimal"></div>
+            <div><label class="field-label">السعر</label><input type="number" id="retPrice" class="input-ctrl" inputmode="decimal"></div>
+          </div>
+          <label class="field-label">التاريخ</label><input type="date" id="retDate" class="input-ctrl">
+          <label class="field-label">سبب الارتجاع</label><input type="text" id="retReason" class="input-ctrl" placeholder="عبوة تالفة / استبدال">
+          <label class="field-label">صورة البضاعة</label>
+          <div class="img-upload-box">
+            <input type="file" id="retImageInput" accept="image/*" style="display:none;" onchange="handleImgUpload(this, 'ret', 'retImgPreview', 'retImgPreviewWrap')">
+            <button type="button" class="btn btn-outline" style="width:100%;" onclick="document.getElementById('retImageInput').click()">📷 تصوير المرتجع</button>
+            <div id="retImgPreviewWrap" class="img-preview-wrap"><img id="retImgPreview" alt="المرتجع"><div><button type="button" class="img-clear-btn" onclick="clearImgUpload('ret', 'retImageInput', 'retImgPreview', 'retImgPreviewWrap')">حذف الصورة ✕</button></div></div>
+          </div>
+          <button id="retSubmitBtn" class="btn btn-primary" style="width:100%;padding:12px;" onclick="submitReturn()">حفظ المرتجع ✓</button>
+        </div>
+      </div>
+
+      <!-- 3D: مصروف عهدة -->
+      <div id="op-exp" class="op-pane">
+        <div class="bal-preview"><span>رصيد العهدة النقدية الحالي:</span><span id="custodyBalDisplay" style="font-size:15px;">0 ج.م</span></div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">تسجيل مصروف من العهدة</div>
+          <div class="two-col">
+            <div>
+              <label class="field-label">البند</label>
+              <select id="expCat" class="input-ctrl" onchange="toggleExpFuelPhotoReq()">
+                <option value="بنزين">بنزين</option>
+                <option value="إيجار عربية">إيجار عربية</option>
+                <option value="غيار زيت وصيانة">غيار زيت وصيانة</option>
+                <option value="كارته / طريق">كارته / طريق</option>
+                <option value="تحميل وتعتيق">تحميل وتعتيق</option>
+                <option value="إكراميات">إكراميات</option>
+                <option value="أخرى">أخرى</option>
+              </select>
+            </div>
+            <div><label class="field-label">المبلغ (ج.م)</label><input type="number" id="expAmount" class="input-ctrl" placeholder="150" min="1" step="any" inputmode="decimal"></div>
+          </div>
+          <label class="field-label">التاريخ</label><input type="date" id="expDate" class="input-ctrl">
+          <label class="field-label" id="expImgLabel">صورة عداد العربية <span class="req-tag">(إجباري مع البنزين *)</span></label>
+          <div class="img-upload-box mandatory" id="expImgBox">
+            <input type="file" id="expImageInput" accept="image/*" style="display:none;" onchange="handleImgUpload(this, 'exp', 'expImgPreview', 'expImgPreviewWrap')">
+            <button type="button" class="btn btn-danger" id="expImgBtn" style="width:100%;" onclick="document.getElementById('expImageInput').click()">📷 تصوير العداد (إجباري للبنزين)</button>
+            <div id="expImgPreviewWrap" class="img-preview-wrap"><img id="expImgPreview" alt="المصروف"><div><button type="button" class="img-clear-btn" onclick="clearImgUpload('exp', 'expImageInput', 'expImgPreview', 'expImgPreviewWrap')">حذف الصورة ✕</button></div></div>
+          </div>
+          <label class="field-label">ملاحظات</label><textarea id="expNote" class="input-ctrl" rows="2"></textarea>
+          <button id="expSubmitBtn" class="btn btn-primary" style="width:100%;padding:12px;" onclick="submitExpense()">حفظ المصروف ✓</button>
+        </div>
+        <h3 style="font-size:13.5px;margin:12px 4px 8px;color:var(--primary);">آخر حركات العهدة</h3>
+        <div id="custodyLogsWrap"></div>
+      </div>
+
+      <!-- 3E: عميل جديد -->
+      <div id="op-newc" class="op-pane">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">👤 إضافة عميل جديد</div>
+          <div class="gps-box"><div id="newcGpsText">اضغط لتحديد موقع محل العميل بالـ GPS</div><button type="button" class="btn btn-outline" style="flex:0 0 auto;padding:6px 10px;" onclick="captureGPS('newc')">تحديد 📍</button></div>
+          <label class="field-label">اسم العميل / المحل <span class="req-tag">*</span></label><input type="text" id="newcName" class="input-ctrl">
+          <div class="two-col">
+            <div><label class="field-label">التليفون (واتساب)</label><input type="tel" id="newcPhone" class="input-ctrl" placeholder="01xxxxxxxxx"></div>
+            <div><label class="field-label">المدينة</label><input type="text" id="newcCity" class="input-ctrl"></div>
+          </div>
+          <label class="field-label">العنوان</label><input type="text" id="newcAddr" class="input-ctrl">
+          <div id="newcAdminRepWrap" style="display:none;"><label class="field-label">المندوب المسؤول</label><select id="newcRep" class="input-ctrl"></select></div>
+          <button id="newcSubmitBtn" class="btn btn-primary" style="width:100%;padding:12px;" onclick="submitNewClient()">حفظ بيانات العميل ✓</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. العربية -->
+    <div id="sec-car" class="section">
+      <div id="carHealthBox"></div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">تسجيل حركة العربية</div>
+        <label class="field-label">العربية والسائق</label>
+        <select id="carSelect" class="input-ctrl" onchange="updateCarPreview()"></select>
+        <div class="bal-preview"><span id="carLastOdoLabel">آخر عداد: -</span><span id="carOpenTripLabel">الحالة: جاهز</span></div>
+        <div class="leg-switch">
+          <button type="button" class="leg-btn active" id="legStartBtn" onclick="setCarLeg('start')">🌅 بداية اليوم</button>
+          <button type="button" class="leg-btn" id="legEndBtn" onclick="setCarLeg('end')">🌇 نهاية اليوم</button>
+        </div>
+        <div class="two-col">
+          <div><label class="field-label">التاريخ</label><input type="date" id="carDate" class="input-ctrl"></div>
+          <div><label class="field-label" id="carOdoLabel">قراءة العداد بداية اليوم <span class="req-tag">*</span></label><input type="number" id="carOdoInput" class="input-ctrl" placeholder="169184" inputmode="numeric"></div>
+        </div>
+        <div id="carStartFields">
+          <div class="two-col">
+            <div><label class="field-label">خط السير (من)</label><input type="text" id="carFrom" class="input-ctrl" placeholder="أبو حماد"></div>
+            <div><label class="field-label">خط السير (إلى)</label><input type="text" id="carTo" class="input-ctrl" placeholder="الصالحية"></div>
+          </div>
+          <div class="two-col">
+            <div><label class="field-label">الغرض</label><select id="carPurpose" class="input-ctrl"><option value="مبيعات وتحصيل">مبيعات وتحصيل</option><option value="مبيعات">مبيعات</option><option value="تحصيل">تحصيل</option><option value="توصيل بضاعة">توصيل بضاعة</option><option value="صيانة">صيانة</option></select></div>
+            <div><label class="field-label">حالة العربية</label><select id="carStatus" class="input-ctrl"><option value="متحركة">متحركة</option><option value="مركونة">مركونة</option><option value="صيانة">صيانة</option></select></div>
+          </div>
+        </div>
+        <div id="carEndFields" style="display:none;">
+          <div class="gps-box" style="border-color:var(--danger);background:#fff5f5;">
+            <div id="carGpsText">📍 مطلوب تحديد موقع نهاية اليوم بالـ GPS</div>
+            <button type="button" class="btn btn-danger" style="flex:0 0 auto;padding:6px 10px;" onclick="captureGPS('car')">تحديد 📍</button>
+          </div>
+        </div>
+        <label class="field-label">إيجار العربية (ج.م - اختياري)</label>
+        <input type="number" id="carRent" class="input-ctrl" placeholder="اتركه فارغاً إن لم يوجد" inputmode="decimal">
+        <label class="field-label">صورة عداد العربية <span class="req-tag" id="carImgReqTag">(إجباري *)</span></label>
+        <div class="img-upload-box mandatory" id="carImgBox">
+          <input type="file" id="carImageInput" accept="image/*" style="display:none;" onchange="handleImgUpload(this, 'car', 'carImgPreview', 'carImgPreviewWrap')">
+          <button type="button" class="btn btn-danger" style="width:100%;" onclick="document.getElementById('carImageInput').click()">📷 تصوير العداد</button>
+          <div id="carImgPreviewWrap" class="img-preview-wrap"><img id="carImgPreview" alt="العداد"><div><button type="button" class="img-clear-btn" onclick="clearImgUpload('car', 'carImageInput', 'carImgPreview', 'carImgPreviewWrap')">حذف الصورة ✕</button></div></div>
+        </div>
+        <label class="field-label">ملاحظات</label><textarea id="carNote" class="input-ctrl" rows="2"></textarea>
+        <button id="carSubmitBtn" class="btn btn-primary" style="width:100%;padding:12px;" onclick="submitVehicleLog()">تسجيل بداية اليوم وخط السير ✓</button>
+      </div>
+      <h3 style="font-size:13.5px;margin:12px 4px 8px;color:var(--primary);">آخر حركات العربيات المعتمدة</h3>
+      <div id="carLogsWrap"></div>
+    </div>
+
+    <!-- 5. المنتجات -->
+    <div id="sec-prod" class="section">
+      <div id="repVanBanner" style="display:none;margin-bottom:10px;"></div>
+      <input type="text" id="prodSearch" class="search-box" placeholder="ابحث باسم الصنف أو المادة الفعالة..." oninput="renderProducts()">
+      <div class="chip-row" id="prodFilterChips">
+        <button class="chip active" onclick="setProdFilter('all', this)">الكل</button>
+        <button class="chip" id="chipProdVan" style="display:none;" onclick="setProdFilter('van', this)">🚚 عهدة عربيتي</button>
+        <button class="chip" onclick="setProdFilter('expiring', this)">⏳ صلاحية قريبة</button>
+      </div>
+      <select id="prodCat" class="input-ctrl" onchange="renderProducts()"><option value="">كل الفئات</option></select>
+      <div id="prodList"></div>
+    </div>
+
+    <!-- 6. العمولات -->
+    <div id="sec-comm" class="section">
+      <select id="commRep" class="input-ctrl" onchange="renderCommissions()"></select>
+      <div id="commSummary"></div>
+      <h3 style="font-size:13.5px;margin:12px 4px 8px;color:var(--primary);">التفصيل الشهري للعمولات</h3>
+      <div id="commMonthly"></div>
+    </div>
+
+    <!-- 7. الزيارات -->
+    <div id="sec-visit" class="section">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">📍 تسجيل زيارة ميدانية (GPS)</div>
+        <div class="gps-box"><div id="visitGpsText">جاري التقاط موقعك...</div><button type="button" class="btn btn-outline" style="flex:0 0 auto;padding:6px 10px;" onclick="captureGPS('visit')">تحديث 📍</button></div>
+        <label class="field-label">العميل</label><select id="visitClient" class="input-ctrl" onchange="toggleNewVisitClient()"></select>
+        <div id="newVisitClientWrap" style="display:none;"><label class="field-label">اسم العميل الجديد</label><input type="text" id="visitNewName" class="input-ctrl"></div>
+        <label class="field-label">نتيجة الزيارة</label>
+        <select id="visitOutcome" class="input-ctrl"><option value="متابعة وتحصيل">متابعة وتحصيل</option><option value="وعد بالسداد">وعد بالسداد</option><option value="عرض أسعار ومنتجات">عرض أسعار ومنتجات</option><option value="استلام طلبية">استلام طلبية</option><option value="المحل مغلق / العميل غير موجود">المحل مغلق / العميل غير موجود</option><option value="عميل جديد محتمل">عميل جديد محتمل</option></select>
+        <label class="field-label">تاريخ الوعد بالسداد (اختياري)</label><input type="date" id="visitPromiseDate" class="input-ctrl">
+        <label class="field-label">صورة من الموقع</label>
+        <div class="img-upload-box">
+          <input type="file" id="visitImageInput" accept="image/*" style="display:none;" onchange="handleImgUpload(this, 'visit', 'visitImgPreview', 'visitImgPreviewWrap')">
+          <button type="button" class="btn btn-outline" style="width:100%;" onclick="document.getElementById('visitImageInput').click()">📷 تصوير الموقع</button>
+          <div id="visitImgPreviewWrap" class="img-preview-wrap"><img id="visitImgPreview" alt="الزيارة"><div><button type="button" class="img-clear-btn" onclick="clearImgUpload('visit', 'visitImageInput', 'visitImgPreview', 'visitImgPreviewWrap')">حذف الصورة ✕</button></div></div>
+        </div>
+        <label class="field-label">ملاحظات</label><textarea id="visitNote" class="input-ctrl" rows="2"></textarea>
+        <button id="visitSubmitBtn" class="btn btn-primary" style="width:100%;padding:12px;" onclick="submitVisit()">حفظ الزيارة بالموقع ✓</button>
+      </div>
+      <h3 style="font-size:13.5px;margin:12px 4px 8px;color:var(--primary);">آخر الزيارات المسجلة</h3>
+      <div id="visitsListWrap"></div>
+    </div>
+
+    <!-- 8. لوحة الإدارة -->
+    <div id="sec-admin" class="section">
+      <div class="chip-row" id="admChips">
+        <button class="chip active" onclick="switchAdmTab('pending', this)">⏳ الطلبات (<span id="admPendCnt">0</span>)</button>
+        <button class="chip" onclick="switchAdmTab('supply', this)">🚚 عهدة وموردين</button>
+        <button class="chip" onclick="switchAdmTab('edit', this)">✏️ تعديل وإضافة</button>
+        <button class="chip" onclick="switchAdmTab('stats', this)">📊 الأرباح والتقارير</button>
+      </div>
+
+      <div id="adm-pending" class="adm-pane active">
+        <div id="lastApprovedPdfBox" style="display:none;margin-bottom:10px;"></div>
+        <div id="pendingListWrap"></div>
+      </div>
+
+      <div id="adm-supply" class="adm-pane">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">🚚 إذن تحميل / رد بضاعة لعهدة عربية مندوب</div>
+          <div class="two-col">
+            <div><label class="field-label">المندوب</label><select id="vanRepSel" class="input-ctrl"></select></div>
+            <div><label class="field-label">الحركة</label><select id="vanDirSel" class="input-ctrl"><option value="load">تحميل للعربية (+)</option><option value="unload">مرتجع للمخزن (-)</option></select></div>
+          </div>
+          <label class="field-label">الصنف</label><select id="vanProdSel" class="input-ctrl"></select>
+          <div class="two-col">
+            <div><label class="field-label">الكمية</label><input type="number" id="vanQtyInput" class="input-ctrl" value="1" min="1" step="any" inputmode="decimal"></div>
+            <div><label class="field-label">ملاحظة</label><input type="text" id="vanNoteInput" class="input-ctrl" placeholder="إذن تحميل"></div>
+          </div>
+          <button id="vanSubmitBtn" class="btn btn-primary" style="width:100%;" onclick="submitVanTransfer()">تنفيذ الإذن وتحديث الجرد ✓</button>
+        </div>
+        <div id="adminVanInventoryWrap"></div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">🏭 فواتير الموردين والمشتريات</div>
+          <div class="leg-switch">
+            <button type="button" class="leg-btn active" id="supModePurch" onclick="setSupTxType('purchase')">📦 فاتورة شراء بضاعة</button>
+            <button type="button" class="leg-btn" id="supModePay" onclick="setSupTxType('payment')">💵 سداد دفعة لمورد</button>
+          </div>
+          <div class="two-col">
+            <div><label class="field-label">اسم المورد <span class="req-tag">*</span></label><input type="text" id="supName" class="input-ctrl" placeholder="مثال: شركة النيل"></div>
+            <div><label class="field-label">التاريخ</label><input type="date" id="supDate" class="input-ctrl"></div>
+          </div>
+          <div id="supPurchaseFields">
+            <label class="field-label">الصنف المورّد</label><select id="supProdSel" class="input-ctrl"></select>
+            <div class="two-col">
+              <div><label class="field-label">الكمية المشتراة</label><input type="number" id="supQty" class="input-ctrl" min="1" step="any" inputmode="decimal"></div>
+              <div><label class="field-label">سعر الشراء للوحدة</label><input type="number" id="supCost" class="input-ctrl" inputmode="decimal"></div>
+            </div>
+            <div class="two-col">
+              <div><label class="field-label">المدفوع الآن (ج.م)</label><input type="number" id="supPaidNow" class="input-ctrl" value="0" inputmode="decimal"></div>
+              <div><label class="field-label">تاريخ الاستحقاق</label><input type="date" id="supDueDate" class="input-ctrl"></div>
+            </div>
+            <label class="field-label">تاريخ انتهاء الصلاحية للتشغيلة (اختياري)</label>
+            <input type="date" id="supExpiryDate" class="input-ctrl">
+          </div>
+          <div id="supPaymentFields" style="display:none;">
+            <label class="field-label">مبلغ السداد للمورد (ج.م)</label>
+            <input type="number" id="supPayAmount" class="input-ctrl" inputmode="decimal">
+          </div>
+          <div class="two-col">
+            <div><label class="field-label">طريقة الدفع</label><select id="supMethod" class="input-ctrl"><option value="نقدي">نقدي</option><option value="تحويل">تحويل بنكي</option><option value="شيك">شيك</option></select></div>
+            <div><label class="field-label">ملاحظة</label><input type="text" id="supNote" class="input-ctrl"></div>
+          </div>
+          <button id="supSubmitBtn" class="btn btn-primary" style="width:100%;" onclick="submitSupplierTx()">حفظ حركة المورد وتحديث المخزون ✓</button>
+        </div>
+        <div id="adminSuppliersWrap"></div>
+      </div>
+
+      <div id="adm-edit" class="adm-pane">
+        <div class="card" style="border-right:4px solid var(--primary);">
+          <div class="card-title" style="margin-bottom:10px;">🏷️ تحديد سقف الخصم المسموح للمناديب (%)</div>
+          <div class="two-col">
+            <div><label class="field-label">أقصى خصم للبيع الكاش (%)</label><input type="number" id="editMaxCashDisc" class="input-ctrl" min="0" max="100" step="any" inputmode="decimal"></div>
+            <div><label class="field-label">أقصى خصم للبيع الآجل (%)</label><input type="number" id="editMaxCreditDisc" class="input-ctrl" min="0" max="100" step="any" inputmode="decimal"></div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin:-4px 0 9px;">يُمنع المندوب تلقائياً من تجاوز هذه النسب، بينما يظل الخصم مفتوحاً لحساب الإدارة.</div>
+          <button id="saveDiscSettingsBtn" class="btn btn-primary" style="width:100%;" onclick="saveDiscountSettings()">حفظ سقف الخصم للمناديب ✓</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:8px;">📲 رابط تشغيل جاهز للمناديب</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">انسخ الرابط التالي وأرسله لمحمد حمدي وأحمد حسني على الواتساب؛ سيضبط رابط السيرفر تلقائياً على موبايلاتهم بدون أي إعدادات.</div>
+          <button type="button" class="btn btn-outline" style="width:100%;" onclick="copyRepSetupLink()">📋 نسخ رابط التطبيق الجاهز للمناديب</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">🛢️ إعدادات غيار الزيت وإيجار العربية</div>
+          <select id="editVehSel" class="input-ctrl" onchange="fillEditVehForm()"></select>
+          <div class="two-col">
+            <div><label class="field-label">غيار الزيت كل كام كم؟</label><input type="number" id="editVehOilInt" class="input-ctrl" placeholder="5000" inputmode="numeric"></div>
+            <div><label class="field-label">عداد آخر غيار زيت</label><input type="number" id="editVehLastOil" class="input-ctrl" placeholder="168000" inputmode="numeric"></div>
+          </div>
+          <label class="field-label">إيجار العربية الافتراضي (ج.م)</label>
+          <input type="number" id="editVehRent" class="input-ctrl" inputmode="decimal">
+          <button id="saveVehEditBtn" class="btn btn-primary" style="width:100%;" onclick="saveVehicleSettings()">حفظ إعدادات العربية وغيار الزيت ✓</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">💵 إضافة مصروف / إيراد مباشر</div>
+          <div class="two-col">
+            <div><label class="field-label">النوع</label><select id="cfType" class="input-ctrl"><option value="مصروف">مصروف</option><option value="إيراد">إيراد</option></select></div>
+            <div><label class="field-label">الفئة</label><select id="cfCat" class="input-ctrl" onchange="toggleCfFields()"><option value="بنزين">بنزين</option><option value="إيجار عربية">إيجار عربية</option><option value="غيار زيت وصيانة">غيار زيت وصيانة</option><option value="مرتبات وعمولات">مرتبات وعمولات</option><option value="مصروفات إدارية">مصروفات إدارية</option><option value="إيرادات أخرى">إيرادات أخرى</option></select></div>
+          </div>
+          <div class="two-col">
+            <div><label class="field-label">المبلغ (ج.م)</label><input type="number" id="cfAmount" class="input-ctrl" placeholder="1500" inputmode="decimal"></div>
+            <div><label class="field-label">التاريخ</label><input type="date" id="cfDate" class="input-ctrl"></div>
+          </div>
+          <div class="two-col">
+            <div><label class="field-label">العربية</label><select id="cfVehSel" class="input-ctrl"></select></div>
+            <div><label class="field-label">طريقة الدفع</label><select id="cfMethod" class="input-ctrl"><option value="نقدي">نقدي</option><option value="تحويل">تحويل</option><option value="فودافون كاش">فودافون كاش</option></select></div>
+          </div>
+          <div id="cfFuelPhotoWrap">
+            <label class="field-label">صورة عداد العربية <span class="req-tag">(إجباري مع البنزين *)</span></label>
+            <div class="img-upload-box mandatory">
+              <input type="file" id="cfImageInput" accept="image/*" style="display:none;" onchange="handleImgUpload(this, 'cf', 'cfImgPreview', 'cfImgPreviewWrap')">
+              <button type="button" class="btn btn-danger" style="width:100%;" onclick="document.getElementById('cfImageInput').click()">📷 تصوير عداد العربية (إجباري)</button>
+              <div id="cfImgPreviewWrap" class="img-preview-wrap"><img id="cfImgPreview" alt="العداد"><div><button type="button" class="img-clear-btn" onclick="clearImgUpload('cf', 'cfImageInput', 'cfImgPreview', 'cfImgPreviewWrap')">حذف الصورة ✕</button></div></div>
+            </div>
+          </div>
+          <div id="cfOilOdoWrap" style="display:none;"><label class="field-label">قراءة العداد عند غيار الزيت</label><input type="number" id="cfOilOdo" class="input-ctrl" placeholder="170000" inputmode="numeric"></div>
+          <input type="text" id="cfDesc" class="input-ctrl" placeholder="الوصف أو ملاحظة">
+          <button id="saveCfBtn" class="btn btn-primary" style="width:100%;" onclick="submitAdminCashflow()">تسجيل في المصروفات والإيرادات ✓</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">📦 تعديل منتج (الآجل / الكاش / الشراء / الصلاحية / المخزون)</div>
+          <select id="editProdSel" class="input-ctrl" onchange="fillEditProdForm()"></select>
+          <div class="two-col">
+            <div><label class="field-label">سعر البيع آجل</label><input type="number" id="editProdPrice" class="input-ctrl" inputmode="decimal"></div>
+            <div><label class="field-label">سعر البيع كاش</label><input type="number" id="editProdCashPrice" class="input-ctrl" inputmode="decimal"></div>
+          </div>
+          <div class="two-col">
+            <div><label class="field-label">سعر الشراء (التكلفة)</label><input type="number" id="editProdCostPrice" class="input-ctrl" inputmode="decimal"></div>
+            <div><label class="field-label">الرصيد بالمخزن</label><input type="number" id="editProdStock" class="input-ctrl" inputmode="decimal"></div>
+          </div>
+          <label class="field-label">تاريخ انتهاء الصلاحية</label>
+          <input type="date" id="editProdExpiry" class="input-ctrl">
+          <button id="saveProdEditBtn" class="btn btn-primary" style="width:100%;" onclick="saveProductEdit()">حفظ تعديل المنتج ✓</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">✏️ تعديل بيانات عميل (توزيع المندوب / السقف)</div>
+          <select id="editClientSel" class="input-ctrl" onchange="fillEditClientForm()"></select>
+          <div class="two-col">
+            <div><label class="field-label">السقف الائتماني</label><input type="number" id="editClientLimit" class="input-ctrl" inputmode="decimal"></div>
+            <div><label class="field-label">المندوب</label><select id="editClientRep" class="input-ctrl"></select></div>
+          </div>
+          <div class="two-col">
+            <div><label class="field-label">التليفون</label><input type="tel" id="editClientPhone" class="input-ctrl"></div>
+            <div><label class="field-label">المدينة</label><input type="text" id="editClientCity" class="input-ctrl"></div>
+          </div>
+          <button id="saveClientEditBtn" class="btn btn-primary" style="width:100%;" onclick="saveClientEdit()">حفظ تعديل العميل ✓</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">💰 تغذية عهدة نقدية لمندوب</div>
+          <div class="two-col">
+            <div><label class="field-label">المندوب</label><select id="topupRepSel" class="input-ctrl"></select></div>
+            <div><label class="field-label">المبلغ</label><input type="number" id="topupAmt" class="input-ctrl" placeholder="1000" inputmode="decimal"></div>
+          </div>
+          <input type="text" id="topupNote" class="input-ctrl" placeholder="ملاحظة">
+          <button id="topupBtn" class="btn btn-primary" style="width:100%;" onclick="submitCustodyTopUp()">إضافة للعهدة ✓</button>
+        </div>
+      </div>
+
+      <div id="adm-stats" class="adm-pane">
+        <div id="adminAnalyticsWrap"></div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:8px;">📧 التقرير المسائي للإدارة</div>
+          <button id="sendReportBtn" class="btn btn-outline" style="width:100%;padding:10px;" onclick="triggerEveningReportNow()">إرسال ملخص اليوم الآن على إيميلي</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav-bar">
+    <button class="nav-item active" id="nav-ar" onclick="switchTab('ar', this)"><span class="ico">📋</span><span>المديونيات</span></button>
+    <button class="nav-item" id="nav-stmt" onclick="switchTab('stmt', this)"><span class="ico">🧾</span><span>كشف حساب</span></button>
+    <button class="nav-item" id="nav-ops" onclick="switchTab('ops', this)"><span class="ico">➕</span><span>حركات</span></button>
+    <button class="nav-item" id="nav-car" onclick="switchTab('car', this)"><span class="ico">🚗</span><span>العربية</span></button>
+    <button class="nav-item" id="nav-prod" onclick="switchTab('prod', this)"><span class="ico">📦</span><span>المنتجات</span></button>
+    <button class="nav-item" id="nav-comm" onclick="switchTab('comm', this)"><span class="ico">💰</span><span>عمولاتي</span></button>
+  </nav>
+</div>
+
+<!-- نافذة استعراض الحركات المحفوظة أوفلاين -->
+<div id="queueModal" class="modal-bg" onclick="if(event.target===this) closeQueueModal();">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div class="card-title">📡 الحركات المحفوظة أوفلاين على الموبايل</div>
+      <button type="button" class="btn btn-outline" style="flex:0 0 auto;padding:4px 10px;" onclick="closeQueueModal()">إغلاق ✕</button>
+    </div>
+    <div id="queueModalList"></div>
+    <div class="card-actions" style="margin-top:12px;">
+      <button type="button" id="modalSyncBtn" class="btn btn-primary" onclick="syncOfflineNow()">🔄 مزامنة الكل الآن</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="./app.js"></script>
+</body>
+</html>
