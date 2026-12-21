@@ -78,6 +78,7 @@
     .card.warn-card { border-right: 4px solid var(--warn); }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .card-title { font-size: 14px; font-weight: 700; color: var(--primary); }
+    .card-title-link { cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
     .card-code { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .amount-badge { font-size: 13px; font-weight: 800; color: var(--danger); background: var(--cream); border: 1px solid var(--cream-border); padding: 4px 8px; border-radius: 8px; white-space: nowrap; }
     .amount-badge.green { color: var(--primary); background: var(--accent); border-color: #c7dfd0; }
@@ -128,11 +129,145 @@
     .nav-item.active { color: var(--primary); font-weight: 700; }
 
     .empty { text-align: center; padding: 20px; color: var(--muted); font-size: 12.5px; }
-    .toast { position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); background: var(--primary); color: var(--cream); padding: 10px 16px; border-radius: 10px; font-size: 12.5px; display: none; z-index: 60; max-width: 92%; text-align: center; }
+    .toast { position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); background: var(--primary); color: var(--cream); padding: 10px 16px; border-radius: 10px; font-size: 12.5px; display: none; z-index: 10000; max-width: 92%; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,0.22); }
     .edit-inline { background: var(--bg); border: 1px dashed var(--cream-border); border-radius: 9px; padding: 8px; margin-top: 8px; }
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50; padding: 16px; overflow-y: auto; align-items: center; justify-content: center; }
     .modal-bg.open { display: flex; }
     .modal-box { background: #fff; width: 100%; max-width: 460px; border-radius: 16px; padding: 16px; border: 1.5px solid var(--cream-border); max-height: 85vh; overflow-y: auto; }
+
+    /* ============ Customer 360 Styles (متوافق مع هوية مثمر) ============ */
+    .c360-overlay {
+      position: fixed; inset: 0; z-index: 9500;
+      background: var(--bg); direction: rtl;
+      display: none; flex-direction: column;
+    }
+    .c360-overlay.open { display: flex; }
+    .c360-appbar {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff; padding: 11px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-bottom: 2px solid var(--cream-border);
+      box-shadow: 0 2px 8px rgba(0,0,0,.12); flex-shrink: 0;
+    }
+    .c360-icon-btn {
+      background: rgba(253,243,220,.18); border: 1px solid rgba(253,243,220,.35);
+      color: #fff; border-radius: 10px; padding: 6px 11px;
+      font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .c360-body { flex: 1; overflow-y: auto; padding: 12px; }
+    .c360-inner { max-width: 680px; margin: 0 auto; padding-bottom: 24px; }
+    .c360-card {
+      background: var(--card); border-radius: 14px; padding: 13px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(27,67,50,.05); margin-bottom: 10px;
+    }
+    .c360-header-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .c360-name { font-size: 17px; font-weight: 800; color: var(--primary); margin: 0; }
+    .c360-meta { font-size: 11.5px; color: var(--muted); margin-top: 5px; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .c360-badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .c360-badge-code { background: var(--cream); color: var(--primary); border: 1px solid var(--cream-border); }
+    .c360-badge-debt { background: #fee2e2; color: var(--danger); }
+    .c360-badge-paid { background: var(--accent); color: var(--primary); }
+    .c360-badge-warn { background: #fef3c7; color: var(--warn); }
+    .c360-badge-ret  { background: #ede9fe; color: #6d28d9; }
+
+    .c360-contact-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-top: 11px; }
+    .c360-contact-btn {
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      padding: 8px 6px; border-radius: 10px; border: 1px solid var(--cream-border);
+      background: var(--cream); color: var(--primary); font-size: 11.5px; font-weight: 700;
+      text-decoration: none; cursor: pointer;
+    }
+    .c360-contact-btn.disabled { opacity: .45; pointer-events: none; background: #f3f4f6; border-color: #e5e7eb; color: #6b7280; }
+
+    .c360-balance-box {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff;
+      border-radius: 14px; padding: 13px 14px; margin-bottom: 10px;
+    }
+    .c360-balance-box.has-debt { background: linear-gradient(135deg, #991b1b, #b91c1c); }
+    .c360-balance-val { font-size: 24px; font-weight: 800; margin: 2px 0; }
+    .c360-progress { background: rgba(255,255,255,.25); height: 7px; border-radius: 99px; overflow: hidden; margin-top: 7px; }
+    .c360-progress > div { background: var(--cream); height: 100%; border-radius: 99px; }
+
+    .c360-kpi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 10px; }
+    .c360-kpi { background: #fff; border-radius: 12px; padding: 9px 6px; text-align: center; border: 1px solid var(--border); }
+    .c360-kpi small { display: block; font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .c360-kpi strong { display: block; font-size: 13.5px; color: var(--primary); margin-top: 3px; }
+
+    .c360-actions { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; margin-bottom: 11px; }
+    .c360-act-btn {
+      border: 0; border-radius: 10px; padding: 9px 4px; font-size: 11px; font-weight: 700;
+      background: var(--primary); color: #fff; cursor: pointer;
+    }
+    .c360-act-btn.sec { background: var(--cream); color: var(--primary); border: 1px solid var(--cream-border); }
+
+    .c360-tabs { display: flex; gap: 6px; margin-bottom: 11px; overflow-x: auto; padding-bottom: 2px; }
+    .c360-tab {
+      flex: 1; white-space: nowrap; border: 1px solid var(--border); border-radius: 99px;
+      padding: 8px 10px; background: #fff; color: var(--text); font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .c360-tab.active { background: var(--primary); color: var(--cream); border-color: var(--primary); }
+
+    .c360-item-card {
+      background: #fff; border-radius: 13px; padding: 12px; margin-bottom: 9px;
+      border: 1px solid var(--border); border-right: 4px solid var(--primary);
+    }
+    .c360-item-card.cash     { border-right-color: #16a34a; }
+    .c360-item-card.discount { border-right-color: var(--warn); background: #fffbeb; }
+    .c360-item-card.ret      { border-right-color: #6d28d9; background: #f5f3ff; }
+    .c360-row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .c360-inv-details { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--cream-border); }
+    .c360-inv-details.open { display: block; }
+    .c360-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 8px; border: 1px solid var(--border); }
+    .c360-tbl th, .c360-tbl td { border-bottom: 1px solid var(--border); padding: 6px 4px; text-align: right; }
+    .c360-tbl th { background: var(--accent); color: var(--primary); font-weight: 700; }
+    .c360-btn-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .c360-mini-btn {
+      flex: 1; border: 1px solid var(--cream-border); background: var(--cream); color: var(--primary);
+      border-radius: 9px; padding: 7px 9px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; text-align: center; text-decoration: none;
+    }
+    .c360-mini-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .c360-mini-btn.wa { background: #1f7a4c; color: #fff; border-color: #1f7a4c; }
+
+    /* نافذة معاينة الطباعة */
+    .c360-print-modal {
+      position: fixed; inset: 0; z-index: 9900; background: rgba(15,23,42,.68);
+      display: none; align-items: center; justify-content: center; padding: 10px; direction: rtl;
+    }
+    .c360-print-modal.open { display: flex; }
+    .c360-print-sheet {
+      background: #fff; width: 100%; max-width: 520px; max-height: 92vh;
+      border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
+      border: 1.5px solid var(--cream-border);
+    }
+    .c360-print-top {
+      padding: 10px 14px; background: var(--primary); color: #fff;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .c360-mode-switch { display: flex; gap: 6px; padding: 9px 12px; background: var(--bg); border-bottom: 1px solid var(--border); }
+    .c360-print-preview { flex: 1; overflow-y: auto; padding: 14px; background: #e5e7eb; }
+    .c360-doc-thermal {
+      width: 300px; max-width: 100%; margin: 0 auto; background: #fff; color: #000;
+      padding: 14px 10px; font-size: 12px; line-height: 1.5; border: 1px dashed #64748b;
+    }
+    .c360-doc-a4 {
+      width: 100%; background: #fff; color: #111827;
+      padding: 16px; border-radius: 8px; font-size: 12.5px; line-height: 1.6;
+    }
+    .c360-print-footer { display: flex; gap: 7px; padding: 11px 12px; background: #fff; border-top: 1px solid var(--border); flex-wrap: wrap; }
+
+    @media print {
+      body > *:not(#c360PrintModal) { display: none !important; }
+      #c360PrintModal { position: static !important; display: block !important; background: #fff !important; padding: 0 !important; }
+      .c360-print-sheet { max-height: none !important; max-width: none !important; border: none !important; border-radius: 0 !important; }
+      .c360-print-top, .c360-mode-switch, .c360-print-footer { display: none !important; }
+      .c360-print-preview { padding: 0 !important; background: #fff !important; overflow: visible !important; }
+      .c360-doc-thermal, .c360-doc-a4 { border: none !important; box-shadow: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -690,6 +825,35 @@
     <div id="queueModalList"></div>
     <div class="card-actions" style="margin-top:12px;">
       <button type="button" id="modalSyncBtn" class="btn btn-primary" onclick="syncOfflineNow()">🔄 مزامنة الكل الآن</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Customer 360 Overlay ============ -->
+<div id="c360Overlay" class="c360-overlay">
+  <div class="c360-appbar">
+    <button type="button" class="c360-icon-btn" onclick="Customer360.close()">← رجوع</button>
+    <strong id="c360Title" style="font-size:15px;">ملف العميل</strong>
+    <button type="button" class="c360-icon-btn" id="c360RefreshBtn" onclick="Customer360.refreshCurrent()">↻ تحديث</button>
+  </div>
+  <div id="c360Body" class="c360-body"></div>
+</div>
+
+<!-- ============ Print Preview Modal (Thermal 80mm / A4) ============ -->
+<div id="c360PrintModal" class="c360-print-modal">
+  <div class="c360-print-sheet">
+    <div class="c360-print-top">
+      <strong id="c360PrintTitle" style="font-size:14px;">معاينة الطباعة</strong>
+      <button type="button" class="c360-icon-btn" onclick="Customer360.closePrint()">✕ إغلاق</button>
+    </div>
+    <div class="c360-mode-switch">
+      <button type="button" class="c360-tab active" id="c360ModeThermal" onclick="Customer360.setPrintMode('thermal')">طابعة حرارية 80مم</button>
+      <button type="button" class="c360-tab" id="c360ModeA4" onclick="Customer360.setPrintMode('a4')">مستند A4 / PDF</button>
+    </div>
+    <div id="c360PrintPreview" class="c360-print-preview"></div>
+    <div class="c360-print-footer" id="c360PrintFooter">
+      <button type="button" class="c360-mini-btn primary" onclick="Customer360.printNow()">🖨️ طباعة / حفظ PDF</button>
+      <button type="button" class="c360-mini-btn wa" onclick="Customer360.shareWhatsApp()">📲 إرسال واتساب</button>
     </div>
   </div>
 </div>
