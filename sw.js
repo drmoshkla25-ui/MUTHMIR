@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mothmer-pwa-v12-2';
+const CACHE_NAME = 'mothmer-pwa-v12-3';
 const ASSETS = [
   './',
   './index.html',
